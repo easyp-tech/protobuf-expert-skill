@@ -1,33 +1,53 @@
 # EasyP Lint Rules Reference
 
-EasyP provides 42 lint rules organized into 5 groups. Groups are cumulative — `BASIC` includes `MINIMAL`, `DEFAULT` includes `BASIC`.
+EasyP v1 has 44 lint rules. Configure them in `easyp.yaml` under `linters` (see [config-reference.md](./config-reference.md#easypyaml--lint-and-breaking-policy)).
 
-## Rule Groups
+## Presets and groups
 
-| Group | Rules | Description |
-|-------|-------|-------------|
-| `MINIMAL` | 4 | Package consistency only |
-| `BASIC` | 24 | MINIMAL + naming conventions and import hygiene |
-| `DEFAULT` | 32 | BASIC + enum/RPC/service/file standards |
-| `COMMENTS` | 7 | Documentation requirements for all entities |
-| `UNARY_RPC` | 2 | Disallow streaming RPCs |
+`linters.default` picks a **cumulative preset**:
 
-Use a group name directly in `lint.use` to enable all its rules.
+| `linters.default` | Rules | Contains |
+|---|---|---|
+| `MINIMAL` | 5 | MINIMAL group |
+| `BASIC` | 27 | MINIMAL + BASIC groups |
+| `STANDARD` (default) | 35 | MINIMAL + BASIC + DEFAULT groups |
+| `COMMENTS` | 42 | STANDARD + COMMENTS group |
+
+`linters.enable` / `linters.disable` / `issues.exclude-rules[].linters` accept rule names **and group names**. Groups are disjoint sets:
+
+| Group | Rules | Topic |
+|---|---|---|
+| `MINIMAL` | 5 | Package/directory consistency and package import cycles |
+| `BASIC` | 22 | Naming conventions, import hygiene, syntax/field hygiene, package option consistency |
+| `DEFAULT` | 8 | Enum/RPC/service/file API standards |
+| `COMMENTS` | 7 | Documentation on every entity |
+| `UNARY_RPC` | 2 | No streaming RPCs; never part of a preset |
+
+```yaml
+version: v1
+linters:
+  default: STANDARD
+  enable: [COMMENTS, UNARY_RPC]
+  disable: [COMMENT_FIELD]
+```
+
+> **v0 note:** v0 `lint.use` took the *disjoint* groups, so `use: [DEFAULT]` enabled only the 8 DEFAULT rules, not 35. `easyp migrate` keeps the exact v0 rule set, so the result usually reads `default: MINIMAL` plus long `enable`/`disable` lists. Switching to `default: STANDARD` turns on more rules: run lint before proposing it.
 
 ---
 
-## MINIMAL Group (4 rules)
+## MINIMAL Group (5 rules)
 
 | Rule | What it checks |
 |------|----------------|
 | `DIRECTORY_SAME_PACKAGE` | All `.proto` files in the same directory must declare the same package |
 | `PACKAGE_DEFINED` | Every file must have a `package` declaration |
 | `PACKAGE_DIRECTORY_MATCH` | Package name must match the directory path |
+| `PACKAGE_NO_IMPORT_CYCLE` | Packages must not import each other in a cycle (checked across linted files and direct imports) |
 | `PACKAGE_SAME_DIRECTORY` | All files declaring the same package must be in the same directory |
 
 ---
 
-## BASIC Group (adds 20 rules)
+## BASIC Group (22 rules)
 
 ### Naming
 
@@ -69,20 +89,27 @@ Use a group name directly in `lint.use` to enable all its rules.
 | `PACKAGE_SAME_RUBY_PACKAGE` | Files in same package must have same `ruby_package` |
 | `PACKAGE_SAME_SWIFT_PREFIX` | Files in same package must have same `swift_prefix` |
 
+### Syntax & Fields
+
+| Rule | What it checks |
+|------|----------------|
+| `SYNTAX_SPECIFIED` | Every file must declare an explicit `syntax` or `edition` statement |
+| `FIELD_NOT_REQUIRED` | Message fields must not use the proto2 `required` label |
+
 ---
 
-## DEFAULT Group (adds 8 rules)
+## DEFAULT Group (8 rules)
 
 | Rule | What it checks | Config |
 |------|----------------|--------|
 | `ENUM_VALUE_PREFIX` | Enum values must be prefixed with the enum type name in UPPER_SNAKE_CASE | — |
-| `ENUM_ZERO_VALUE_SUFFIX` | Zero-value enum entry must end with a specific suffix | `lint.enum_zero_value_suffix` (default: `_UNSPECIFIED`) |
+| `ENUM_ZERO_VALUE_SUFFIX` | Zero-value enum entry must end with a specific suffix | `linters-settings.ENUM_ZERO_VALUE_SUFFIX.suffix` (default: `NONE`; set `_UNSPECIFIED` for Google/buf style) |
 | `FILE_LOWER_SNAKE_CASE` | `.proto` file names must be lower_snake_case | — |
 | `RPC_REQUEST_RESPONSE_UNIQUE` | Each RPC request/response type must be used by only one RPC | — |
 | `RPC_REQUEST_STANDARD_NAME` | RPC request type must be named `<MethodName>Request` | — |
 | `RPC_RESPONSE_STANDARD_NAME` | RPC response type must be named `<MethodName>Response` | — |
 | `PACKAGE_VERSION_SUFFIX` | Package must end with a version (e.g., `.v1`, `.v2beta1`) | — |
-| `SERVICE_SUFFIX` | Service names must end with a configurable suffix | `lint.service_suffix` (default: `Service`) |
+| `SERVICE_SUFFIX` | Service names must end with a configurable suffix | `linters-settings.SERVICE_SUFFIX.suffix` (default: `Service`) |
 
 ---
 
@@ -109,46 +136,50 @@ Use a group name directly in `lint.use` to enable all its rules.
 
 ---
 
-## Uncategorized (1 rule)
-
-| Rule | What it checks |
-|------|----------------|
-| `PACKAGE_NO_IMPORT_CYCLE` | Packages must not have circular import dependencies |
-
----
-
 ## Suppression
 
-### Ignoring paths
+### Excluding paths and rules
 
 ```yaml
-lint:
-  ignore:
-    - proto/vendor        # Ignore entire directories
-  ignore_only:
-    FIELD_LOWER_SNAKE_CASE:
-      - proto/legacy      # Ignore specific rule for specific paths
+issues:
+  exclude-rules:
+    - path: proto/vendor                  # all rules, whole subtree
+    - path: proto/legacy/**
+      linters: [FIELD_LOWER_SNAKE_CASE]   # one rule, one subtree
+    - linters: [PACKAGE_VERSION_SUFFIX]   # no path: disable everywhere
 ```
 
-### Inline comment ignores
+Paths are relative to the `easyp.yaml` and support `*`, `?`, `[...]` and whole-segment `**`. A plain directory covers everything below it.
 
-Enable with `lint.allow_comment_ignores: true`, then use in `.proto` files:
-
-```protobuf
-// easyp:off
-message legacy_message {  // This won't trigger MESSAGE_PASCAL_CASE
-  string BadField = 1;    // This won't trigger FIELD_LOWER_SNAKE_CASE
-}
-// easyp:on
-```
-
-### Excluding rules
+### Disabling rules
 
 ```yaml
-lint:
-  use:
-    - DEFAULT
-  except:
-    - SERVICE_SUFFIX          # Disable individual rules from a group
+linters:
+  default: STANDARD
+  disable:
+    - SERVICE_SUFFIX
     - PACKAGE_VERSION_SUFFIX
 ```
+
+### Inline comment directives
+
+Allowed when `linters.allow_comment_ignores` is true (the v1 default):
+
+```protobuf
+// easyp:disable MESSAGE_PASCAL_CASE, FIELD_LOWER_SNAKE_CASE
+message legacy_message {          // directive annotates this declaration only
+  string BadField = 1;
+}
+
+// easyp:disable FIELD_LOWER_SNAKE_CASE
+message A { string BadOne = 1; }
+message B { string BadTwo = 1; }
+// easyp:enable FIELD_LOWER_SNAKE_CASE   // paired: covers every line in between
+message C { string good_one = 1; }
+```
+
+Standalone closing `// easyp:enable RULE` comments at EOF and before closing braces (`}`) are retained properly, so a `disable` / `enable` range works anywhere in the file.
+
+Also accepted for compatibility, scoped to the next declaration: `// buf:lint:ignore RULE` and `// nolint:RULE`.
+
+Rule names must exist. Any other `easyp:` directive is a **hard error** that stops the whole lint run, for example `// easyp:off` / `// easyp:on`: `malformed lint directive "easyp:off"`. Replace those with `easyp:disable` / `easyp:enable` pairs that name the rules.
