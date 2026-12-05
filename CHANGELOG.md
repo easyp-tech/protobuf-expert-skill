@@ -38,7 +38,7 @@ Targets EasyP v1 (verified against EasyP `main` @ `1fc28b0`, pre-`v1.0.0` GA con
 
 - Lint groups were documented as cumulative in v0. They are disjoint: v0 `use: [DEFAULT]` enabled 8 rules, not 35. v1 presets are cumulative.
 - The inline suppression syntax was documented as `// easyp:off` / `// easyp:on`. That form is invalid; it is a hard error in v1. Use `// easyp:disable RULE` / `// easyp:enable RULE` (standalone closing `// easyp:enable` comments at EOF and before closing braces are retained).
-- `ENUM_ZERO_VALUE_SUFFIX` default was documented as `_UNSPECIFIED` (with the v0 key); EasyP defaults to `NONE`, so `linters-settings.ENUM_ZERO_VALUE_SUFFIX.suffix: _UNSPECIFIED` must be set explicitly for Google/buf style. Documented `--root proto` for `easyp lint` with subdirectory `roots` and `--path proto` for `easyp breaking` against nested v0 baselines.
+- `ENUM_ZERO_VALUE_SUFFIX` default was documented as `_UNSPECIFIED` (with the v0 key); EasyP defaults to `NONE`, so `linters_settings.ENUM_ZERO_VALUE_SUFFIX.suffix: _UNSPECIFIED` must be set explicitly for Google/buf style. Documented `--root proto` for `easyp lint` with subdirectory `roots` and `--path proto` for `easyp breaking` against nested v0 baselines.
 
 ## [v0.1.0] - 2026-03-30
 
