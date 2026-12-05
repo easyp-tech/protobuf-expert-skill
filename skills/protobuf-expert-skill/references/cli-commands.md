@@ -85,7 +85,7 @@ easyp generate --all --descriptor_set_out_dir descriptors
 | `--descriptor_set_out_dir DIR` | One descriptor set per project/module; exclusive with the above |
 | `--include_imports` | Include transitive dependencies in descriptor sets |
 
-- **Removed in v1:** `--path/-p`, `--root/-r` and `EASYP_ROOT_GENERATE_PATH`. Targets now come from `easyp.gen.yaml` (`generate.modules`, `paths`, `packages`).
+- **Removed in v1:** `--path/-p`, `--root/-r` and `EASYP_ROOT_GENERATE_PATH`. Targets now come from `easyp.gen.yaml` (`inputs.modules`, `paths`, `packages`).
 - Plugin `out` paths are relative to the generator file. Descriptor paths are relative to the working directory.
 - Error `no selected easyp.gen.yaml`: run from inside a project, or pass `--config` / `--project` / `--all`.
 

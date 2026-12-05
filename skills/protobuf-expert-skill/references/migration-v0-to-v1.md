@@ -114,7 +114,7 @@ easyp migrate --dir . --module github.com/acme/contracts
 | Warning | Meaning |
 |---|---|
 | `legacy version "v1alpha" … is omitted` | Harmless. |
-| `Legacy directory selection is preserved through literal paths selectors` | `generate.inputs[].directory` became `generate.paths`. Files outside these paths are not generation targets even when they share a package. |
+| `Legacy directory selection is preserved through literal paths selectors` | `generate.inputs[].directory` became `inputs.paths`. Files outside these paths are not generation targets even when they share a package. |
 | `easyp.lock is retained byte-for-byte` | The old lock stays; delete it later (Step 9). |
 | `Relative paths and variable placeholders are preserved; no plugin is executed` | `${VAR}` in `out`/`opts` is kept; make sure CI still sets the variable. |
 | `using BSR compatibility snapshot` | A dependency's `buf.yaml` declares BSR deps; EasyP maps them to fixed Git snapshots. See [troubleshooting.md](./troubleshooting.md). |
@@ -209,7 +209,7 @@ easyp breaking --against HEAD            # v1 vs v1 sanity check once the migrat
 Expected results:
 
 - **Lint:** same issue set as the baseline. migrate expands v0 groups into exact rule lists, so the result is identical unless you change `linters.default` later.
-- **Generated code:** identical, **except** the descriptor header line `// 	protoc v0.14.1-v0.17.0-…-easyp` → `…-v1.0.0-…`. Any other diff needs an explanation: plugin version, dependency version from the fallback, or `generate.paths` selection.
+- **Generated code:** identical, **except** the descriptor header line `// 	protoc v0.14.1-v0.17.0-…-easyp` → `…-v1.0.0-…`. Any other diff needs an explanation: plugin version, dependency version from the fallback, or `inputs.paths` selection.
 - **Breaking against the v0 base branch:** v1 `easyp breaking` reads and verifies the v0 baseline's committed `easyp.lock` (including in `--frozen` mode), so `easyp breaking --against <default-branch>` works directly on projects with locked dependencies. If the v0 repo also has nested subprojects (`examples/.../easyp.yaml`), scope the root check with `--path proto` (`easyp breaking --path proto --against <default-branch>`) because the v0 baseline lacks `protobuf.mod` boundaries for nested directories. Only if the v0 baseline lacked `easyp.lock` pins or used unverifiable legacy local replacements will it fail — in that case, rely on the Step 2 v0 `breaking` check for the migration PR, and once merged both sides are v1.
 - **Base branch name:** use the repository's real default branch (`git symbolic-ref refs/remotes/origin/HEAD`), not `main` by assumption.
 - **`symbol … already defined`** across unrelated directories means the module root `.` includes example or test projects. Scope the check with `--path proto` (as the old CI did), or narrow `roots` in `protobuf.mod`.
@@ -222,7 +222,7 @@ Tell the user explicitly:
 - **`allow_comment_ignores` now defaults to `true`.** migrate writes the old value explicitly (`false` when v0 did not set it), so behaviour is preserved. New v1 configs get `true`.
 - **Presets differ from v0 groups.** v1 `linters.default` is cumulative: `NONE` (0) ⊂ `MINIMAL` (5) ⊂ `BASIC` (27) ⊂ `STANDARD` (35) ⊂ `COMMENTS` (42); `STANDARD` = `MINIMAL` + `BASIC` + `STANDARD` (including `PACKAGE_NO_IMPORT_CYCLE`, `SYNTAX_SPECIFIED`, and `FIELD_NOT_REQUIRED`). The 8-rule group called `DEFAULT` in v0 is named `STANDARD` in v1. A v0 `use: [DEFAULT]` alone did *not* include MINIMAL/BASIC rules, so migrate emits `default: NONE` plus an explicit `enable` list. Offer to simplify to `default: STANDARD`; it may surface new findings.
 - **Breaking:** omitted or empty `breaking.categories` means `FILE`. The default baseline comes from `breaking.baseline` (e.g. `main`; optional `git:<ref>` is also accepted); the CLI fallback is still `master`. migrate writes `breaking: {}` when v0 had no breaking section, so offer to set `baseline: <default-branch>`.
-- **Generation targets:** `generate.paths` limits targets to the old input directories. Dependencies are import-only unless listed in `generate.modules`.
+- **Generation targets:** `inputs.paths` limits targets to the old input directories. Dependencies are import-only unless listed in `inputs.modules`.
 - **Remote plugins** need `version:`; `:latest` is rejected.
 
 ## Step 9 — CI, scripts and cleanup
@@ -279,13 +279,13 @@ Use this table only when migrate cannot run, or to explain its output.
 | `breaking.use: [FILE]` | `breaking.categories: [FILE]` (default) | `easyp.yaml` |
 | `deps: [repo]` | `require repo` | `protobuf.mod` |
 | `deps: [repo@v1.2.3]` / `@<commit>` | `require repo v1.2.3` / `require repo <full-commit>` | `protobuf.mod` |
-| `generate.inputs[].directory: proto` | `generate.paths: [proto]`, module root `.` | `easyp.gen.yaml`, `protobuf.mod` |
+| `generate.inputs[].directory: proto` | `inputs.paths: [proto]`, module root `.` | `easyp.gen.yaml`, `protobuf.mod` |
 | `generate.inputs[].directory: {path: P, root: R}` | `roots R` | `protobuf.mod` |
-| `generate.inputs[].git_repo: {url: repo@v}` | `require repo v` + `generate.modules: [repo]` | `protobuf.mod`, `easyp.gen.yaml` |
-| `git_repo.sub_directory` / `root` | module-scoped `generate.modules[].paths` / lock `roots` | migrate verifies them |
+| `generate.inputs[].git_repo: {url: repo@v}` | `require repo v` + `inputs.modules: [repo]` | `protobuf.mod`, `easyp.gen.yaml` |
+| `git_repo.sub_directory` / `root` | module-scoped `inputs.modules[].paths` / lock `roots` | migrate verifies them |
 | `generate.plugins` | top-level `plugins` | `easyp.gen.yaml` |
 | `remote: host/p:v1` | `remote: host/p` + `version: v1` | `easyp.gen.yaml` |
-| `generate.managed` | `generate.managed` (unchanged) | `easyp.gen.yaml` |
+| `generate.managed` | top-level `managed` (`enabled` auto-defaults to `true` when `override` is set; migrate preserves explicit `enabled: false`) | `easyp.gen.yaml` |
 | `easyp.lock` | `protobuf.lock` (regenerated, never converted by hand) | — |
 
 ## Worked example
