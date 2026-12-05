@@ -24,13 +24,13 @@ Targets EasyP v1 (verified against EasyP `main` @ `1fc28b0`, pre-`v1.0.0` GA con
   - `easyp.gen-go-grpc.yaml`
   - `easyp.gen-remote.yaml` (using production `plugins.easyp.tech`)
   - `protobuf-example.mod`
-- Documented 44 lint rules (`MINIMAL` 5 including `PACKAGE_NO_IMPORT_CYCLE`, `BASIC` 22 including `SYNTAX_SPECIFIED` and `FIELD_NOT_REQUIRED`, `DEFAULT` 8, `COMMENTS` 7, `UNARY_RPC` 2), command-local `--config` and named `*.easyp.yaml` / `*.easyp.gen.yaml` profiles, standardized Unix exit codes (`0` / `1` / `2` / `130`), `EASYP_GIT_TIMEOUT`, and v1 `breaking` support for v0 baselines with `easyp.lock`.
+- Documented 44 lint rules (`MINIMAL` 5 including `PACKAGE_NO_IMPORT_CYCLE`, `BASIC` 22 including `SYNTAX_SPECIFIED` and `FIELD_NOT_REQUIRED`, `STANDARD` 8, `COMMENTS` 7, `UNARY_RPC` 2), command-local `--config` and named `*.easyp.yaml` / `*.easyp.gen.yaml` profiles, standardized Unix exit codes (`0` / `1` / `2` / `130`), `EASYP_GIT_TIMEOUT`, and v1 `breaking` support for v0 baselines with `easyp.lock`.
 
 ### Changed
 
 - All references rewritten for the v1 file model (`protobuf.mod`, `protobuf.lock`, `easyp.yaml`, `easyp.gen.yaml`):
   - commands: `get`, `mod tidy`, `migrate`, `--frozen`; command-local `--config` (replacing global `--cfg` / `EASYP_CFG`); `generate --project/--all/--config` instead of `-p/-r`;
-  - lint presets (`MINIMAL` 5 → `BASIC` 27 → `STANDARD` 35 → `COMMENTS` 42) and breaking profiles;
+  - lint presets (`NONE` 0 → `MINIMAL` 5 → `BASIC` 27 → `STANDARD` 35 → `COMMENTS` 42) and breaking profiles;
   - CI and installation covering both pre-GA (`@main` / `v1.0.0-nightly.20261014.1`) and `v1.0.0` GA.
 - Starter policies `easyp-minimal.yaml`, `easyp-go-grpc.yaml`, `easyp-strict.yaml` now use the v1 syntax.
 
