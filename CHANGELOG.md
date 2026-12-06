@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Updated `easyp.gen.yaml` v1 references and templates for the top-level `inputs` (`modules`, `paths`, `packages`), top-level `managed` (`enabled`, `go.package_prefix`, `disable`, `override`), and `plugins` layout, including automatic `managed.enabled` activation when `override` rules are declared.
 - Updated `protobuf.lock` reference for string `version: v1` (unified with `easyp.yaml` and `easyp.gen.yaml`).
+- Documented `easyp migrate` automatic `plugins.beta.easyp.tech` host rewrite, latest-semver resolution for unpinned remote plugins under `--resolve-lock`, and canonical linter preset folding, plus `easyp init` `--root`, Git default-branch `baseline`, stdout summary, and legacy v0 protection.
 
 ## [v1.0.0] - 2026-12-04
 
