@@ -118,6 +118,8 @@ easyp migrate --dir . --module github.com/acme/contracts
 | `easyp.lock is retained byte-for-byte` | The old lock stays; delete it later (Step 9). |
 | `Relative paths and variable placeholders are preserved; no plugin is executed` | `${VAR}` in `out`/`opts` is kept; make sure CI still sets the variable. |
 | `using BSR compatibility snapshot` | A dependency's `buf.yaml` declares BSR deps; EasyP maps them to fixed Git snapshots. See [troubleshooting.md](./troubleshooting.md). |
+| `generate.plugins[N].remote host "plugins.beta.easyp.tech" was updated to "plugins.easyp.tech"` | Legacy beta registry host is rewritten to production automatically. |
+| `generate.plugins[N].remote "…" has no pinned version` / `was pinned to latest version vX.Y.Z` | Unpinned `<host>/<group>/<name>` (or `:latest`) remote plugins are automatically resolved to the highest published semver version when `--resolve-lock` (or wizard network access) is enabled. |
 
 Show the user the candidate `easyp.yaml`, `easyp.gen.yaml` and `protobuf.mod`, and confirm before applying.
 
@@ -128,7 +130,7 @@ migrate refuses to convert what it cannot prove equivalent. The error is printed
 | Error (substring) | Cause | Fix |
 |---|---|---|
 | `unsupported legacy breaking.use "WIRE_JSON"` (or `WIRE`, `PACKAGE`) | Only FILE converts automatically | Remove `breaking.use`, migrate, then set `breaking.categories: [WIRE_JSON]` in the new `easyp.yaml`. |
-| `generate.plugins[N].remote needs a pinned semantic version` | Remote plugin without `:vX.Y.Z`. EasyP reports all unpinned `remote:` entries together. | Pin **all** of them in the v0 file (`remote: plugins.easyp.tech/grpc/go:v1.6.2`), then rerun v0 `generate`. The pins are right when the Step 2 baseline is reproduced with no diff. See [choosing remote plugin pins](#choosing-remote-plugin-pins). |
+| `generate.plugins[N].remote needs a pinned semantic version` (or `was not found`) | Unpinned remote plugin whose version is hidden behind `${ENV}`, uses a non-`<host>/<group>/<name>` path, or is not published in the registry (ordinary unpinned `<host>/<group>/<name>` and `:latest` plugins resolve automatically with `--resolve-lock` or wizard confirmation). | Pin them in the v0 file (`remote: plugins.easyp.tech/grpc/go:v1.6.2`) or check the plugin name on `plugins.easyp.tech`, then rerun preview. See [choosing remote plugin pins](#choosing-remote-plugin-pins). |
 | `unsupported ref "<name>": use a semantic version or full Git commit` | `deps` entry pinned to a branch, short hash or non-semver tag (`@common-protos-1_3_1`) | Replace it with the full commit: `git ls-remote https://<repo> <name>` (for an annotated tag, use the `^{}` line). Or remove the pin and add it after migration with `easyp get repo@<name>`, which resolves named tags. |
 | `legacy easyp.lock is missing required dependency X; recover its historical pin` | `deps` lists X but `easyp.lock` has no entry for it | Restore the entry from git history (`git log -p -- easyp.lock`), or run v0 `easyp mod download` to record it. migrate never silently picks HEAD for a dependency it expected to be locked. |
 | `incompatible requirement X@A: historical commit is B` | Another dependency (through its BSR snapshot) needs X at a commit different from your `easyp.lock` pin | Use the [re-resolution fallback](#fallback-re-resolve-dependencies). *(Note: current v1 `migrate` accepts Buf v2 `includes`/`excludes` metadata and prefers verified historical Git pins for BSR snapshots.)* |
