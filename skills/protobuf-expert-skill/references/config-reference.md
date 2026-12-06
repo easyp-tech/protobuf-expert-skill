@@ -64,7 +64,7 @@ easyp mod tidy                                            # after hand edits: re
 
 ```yaml
 # protobuf.lock - GENERATED FILE, DO NOT EDIT MANUALLY
-version: 1
+version: v1
 modules:
   - source: github.com/googleapis/googleapis
     version: 03a91044136a014466d4293eb1fe91f2b02075d2
@@ -74,7 +74,7 @@ modules:
 
 | Field | Meaning |
 |---|---|
-| `version: 1` | Lock format version (integer). |
+| `version: v1` | Lock format version (string `"v1"`, matching `easyp.yaml` and `easyp.gen.yaml`). |
 | `modules[].source` | Module identity. |
 | `modules[].version` | Requested semver or the commit. |
 | `modules[].commit` | Full commit hash. |
