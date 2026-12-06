@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Updated `easyp.gen.yaml` v1 references and templates for the top-level `inputs` (`modules`, `paths`, `packages`), top-level `managed` (`enabled`, `go.package_prefix`, `disable`, `override`), and `plugins` layout, including automatic `managed.enabled` activation when `override` rules are declared.
+- Updated `protobuf.lock` reference for string `version: v1` (unified with `easyp.yaml` and `easyp.gen.yaml`).
 
 ## [v1.0.0] - 2026-12-04
 
