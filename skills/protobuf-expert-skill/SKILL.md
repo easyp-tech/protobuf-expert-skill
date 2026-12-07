@@ -205,10 +205,10 @@ See [protobuf-best-practices.md](./references/protobuf-best-practices.md).
 ### CI/CD
 
 Follow [ci-cd-integration.md](./references/ci-cd-integration.md):
-- Pin the exact EasyP version (`v1.0.0` once GA, `@main`, or a published `v1.0.0-nightly.YYYYMMDD.N` tag).
+- Pin the exact EasyP version (for example `v1.0.1`).
 - Run `easyp --frozen mod download`, then `--frozen lint`, `--frozen breaking` (with `fetch-depth: 0`), and `--frozen generate && git diff --exit-code`.
 - Cache `~/.easyp/v1` keyed on `protobuf.lock`.
-- With `easyp-tech/actions`, always set `version`; the default image is v0 until `v1.0.0` is tagged.
+- With `easyp-tech/actions@v1` (`setup`, `validate-config`, `lint`, `breaking`, `generate`) or `https://easyp.tech/ci/gitlab.yml`, pin `version` (for example `v1.0.1`) for reproducible CI; `latest` resolves to the latest stable v1 release.
 
 ## Important constraints
 
@@ -217,7 +217,7 @@ Follow [ci-cd-integration.md](./references/ci-cd-integration.md):
 - Remote plugins: `remote` (`plugins.easyp.tech/…`) + pinned `version`. `version` is forbidden on `name`/`path`/`command` plugins.
 - `breaking.baseline` takes a Git ref (e.g. `main`, `refs/tags/v1.2.0`; optional `git:<ref>` prefix is also accepted), matching `--against <ref>`.
 - Global `--cfg` and `EASYP_CFG` do not exist: pass `--config <file>` after `lint`, `breaking`, `generate`, or `validate-config`.
-- When `protobuf.mod` uses a subdirectory root (e.g. `roots proto`) and `.proto` files import each other, pass `--root proto` to `easyp lint`.
+- On `v1.0.1+`, bare `easyp lint` resolves cross-file imports under subdirectory `roots` (`roots proto`) automatically; on `v1.0.0`, pass `--root proto`.
 - `ENUM_ZERO_VALUE_SUFFIX` defaults to `NONE` (not `_UNSPECIFIED`): set `linters.settings.ENUM_ZERO_VALUE_SUFFIX.suffix: _UNSPECIFIED` explicitly in `easyp.yaml` for Google/buf style.
 - `--frozen` is explicit; it is never implied by `CI=true`.
 - Rule names are UPPER_SNAKE_CASE. JSON output (`--format json`) is JSONL for lint/breaking.
