@@ -6,11 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v1.1.0] - 2026-12-19
+
+Targets EasyP v1 (verified against EasyP `v1.2.0` and `main` @ `4c67c9c`).
+
+### Added
+
+- Documented `easyp build` (`v1.2.0`): producer `FileDescriptorSet` export (`binpb`/`json`/`txtpb`, `--compression none|gzip`, `-o -`, `--exclude-imports`, `--exclude-source-info`, `--path`, `--package`, `--dir`, `--frozen`).
+- Documented `easyp lsp` (`v1.1.0`): built-in Protocol Buffers Language Server (LSP 3.17) over `--stdio` with `--config` support, live compile/lint diagnostics, navigation, completion, rename, formatting, and quick fixes.
+- Documented remote plugin environment variables `EASYP_REMOTE_TIMEOUT` (default `120s` for `GenerateCode`, `30s` for `Plugins` lookup) and `EASYP_TOKEN` (`authorization: Bearer <token>` over TLS or loopback only; blocked on plaintext non-loopback `http://`; mTLS unsupported), plus `EASYP_PROXY`.
+- Documented the 6th BSR compatibility snapshot (`buf.build/temporalio/nexus-annotations` → `github.com/nexus-rpc/nexus-proto-annotations` `v0.1.0`), `buf.build/bufbuild/protovalidate` bumped to `v1.3.0`, and `resolution: unresolved` warnings for unknown BSR modules.
+
 ### Changed
 
 - Updated `easyp.gen.yaml` v1 references and templates for the top-level `inputs` (`modules`, `paths`, `packages`), top-level `managed` (`enabled`, `go.package_prefix`, `disable`, `override`), and `plugins` layout, including automatic `managed.enabled` activation when `override` rules are declared.
 - Updated `protobuf.lock` reference for string `version: v1` (unified with `easyp.yaml` and `easyp.gen.yaml`).
 - Documented `easyp migrate` automatic `plugins.beta.easyp.tech` host rewrite, latest-semver resolution for unpinned remote plugins under `--resolve-lock`, and canonical linter preset folding, plus `easyp init` `--root`, Git default-branch `baseline`, stdout summary, and legacy v0 protection.
+- Updated major-version, tag, and commit-ordering rules for EasyP `main`: unsuffixed module identities accept any semantic major (`v2.26.0`, `v2.0.0+build.1`); `/vN` is optional for parallel major lines and must match `N` when present (`/v0`, `/v1`, `/v01`, `/v2.0` remain invalid); `+incompatible` stays valid for pre-native `v2+` without bypassing native `protobuf.mod` and is no longer added by `easyp get`.
+- Documented numeric unprefixed Git tags (`0.0.326` and peeled `0.0.326^{}` → `v0.0.326`, preferring `v`-prefixed on the same commit and erroring on divergence), exact non-`+incompatible` short SemVer tags (`v1`, `v1.2`), and UTC committer-date ordering for untagged full commits (including normalized legacy pseudo-versions) with zero-network cached `parent`-header tie-breaking (`--depth=1` safe).
+- Documented `easyp migrate` hardening: omitted `directory.root` / `git_selection` handling, ignoring unused legacy `version`/`name` keys, skipping gitlink submodules (`160000`), and strict `CommitTime` lock validation so migrated locks pass `--frozen`.
+- Updated installation, CI/CD, and migration references for GA `v1.2.0` (removing obsolete pre-GA nightly instructions, `v1.0.0` `--root proto` lint workarounds, and Docker `PATH` workarounds).
 
 ## [v1.0.0] - 2026-12-04
 
@@ -57,5 +72,6 @@ Targets EasyP v1 (verified against EasyP `main` @ `1fc28b0`, pre-`v1.0.0` GA con
 - References: installation guide, migration from buf.build, troubleshooting, CI/CD integration
 - Starter configs: `easyp-minimal.yaml`, `easyp-go-grpc.yaml`, `easyp-strict.yaml`
 
+[v1.1.0]: https://github.com/easyp-tech/protobuf-expert-skill/releases/tag/v1.1.0
 [v1.0.0]: https://github.com/easyp-tech/protobuf-expert-skill/releases/tag/v1.0.0
 [v0.1.0]: https://github.com/easyp-tech/protobuf-expert-skill/releases/tag/v0.1.0
