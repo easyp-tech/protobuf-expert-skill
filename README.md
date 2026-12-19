@@ -7,6 +7,8 @@ Agent skill for Protocol Buffers design and the [EasyP CLI](https://github.com/e
 - Writes, reviews and refactors `.proto` files
 - Configures the v1 files: `protobuf.mod`, `protobuf.lock`, `easyp.yaml` (lint/breaking policy) and `easyp.gen.yaml` (generation)
 - Chooses lint presets and rules, and breaking profiles (FILE / PACKAGE / WIRE_JSON / WIRE)
+- Compiles modules and exports deterministic `FileDescriptorSet`s with `easyp build`
+- Sets up the built-in Protocol Buffers Language Server (`easyp lsp --stdio`)
 - Manages dependencies with `easyp get` and `easyp mod tidy|download|update|vendor`
 - Detects and resolves breaking API changes
 - Debugs lint, dependency and generation errors
@@ -28,10 +30,10 @@ npx skills add easyp-tech/protobuf-expert-skill
 
 | Skill | EasyP |
 |---|---|
-| 1.x | v1 (`v1.0.0` GA, `main`, and `v1.0.0-nightly.*`); reads v0 projects only to migrate them |
+| 1.x | v1 (`v1.0.0+` GA and `main`); reads v0 projects only to migrate them |
 | 0.1.0 | v0.x (`easyp.yaml` with `deps`, `lint.use`, `generate.inputs`) |
 
-Verified against EasyP v1 (`main` @ `1fc28b0`, pre-`v1.0.0` GA contract).
+Verified against EasyP v1 (`v1.2.0` and `main` @ `4c67c9c`).
 
 ## Skills included
 
